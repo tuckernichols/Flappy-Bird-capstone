@@ -1,6 +1,7 @@
 import pygame.image
 import os
 import random
+import math
 
 bird_img = pygame.image.load(os.path.join("Images/ChatGPT Image Sep 16, 2026, 06_55_27 PM.png"))
 bird_img = pygame.transform.scale(bird_img, (70, 55))
@@ -36,6 +37,19 @@ class Bird():
     def get_velo(self):
         return self.velocity_y
 
+    def decision_visuallization(self, top_pipe_VTD, bottom_pipe_VTD, pipe_HD):
+        top_pipe_VTD = self.y - top_pipe_VTD
+        bottom_pipe_VTD = self.y - bottom_pipe_VTD
+        pipe_HD -= self.BIRD_SPAWN_Y - 70
+        inputs = [top_pipe_VTD, bottom_pipe_VTD, pipe_HD, self.velocity_y]
+        print(inputs)
+        # print("topVTD,        bottomVTD,       HD,  B.velo")
+
+    # Vertical distance from bird to top of next pipe gap.
+    # Vertical distance from bird to bottom of next pipe gap.
+    # Horizontal distance to next pipe.
+    # Bird’s current vertical velocity.
+
 
 class BirdAgent(Bird):                     # class Bird_agent inherits from bird
     HIDDEN_LAYER_SIZE = 6
@@ -51,36 +65,37 @@ class BirdAgent(Bird):                     # class Bird_agent inherits from bird
             "weights_1": [[rnd.uniform(-1, 1) for _ in range(hidden_size)] for _ in range(4)],
             # create an array 6x4 of all weights in layer  1
             "bias_1": [rnd.uniform(-1, 1) for _ in range(hidden_size)],
-            "weights_2": [[rnd.uniform(-1, 1) for _ in range(hidden_size)]],
+            "weights_2": [rnd.uniform(-1, 1) for _ in range(hidden_size)],
             "bias_2": rnd.uniform(-1, 1)
         }
 
     #   4 x 6+b1 x 1+b2
 
     def flap_decision(self, inputs):
-        hidden = self.network["bias_1"].copy()
-        print(hidden)
-        for h_idx in range(len(hidden)):
-            for input in inputs:
-                for weight in self.network["weights_1"]:
-                    hidden[h_idx] += input * weight
+        hidden = []
+        bias_1 = self.network["bias_1"].copy()
+        for j in range(len(bias_1)):
+            total = bias_1[j]
+            for i in range(len(inputs)):
+                total += inputs[i] * self.network["weights_1"][i][j]
+            hidden.append(math.tanh(total))
+
+        total = 0
+        for j in range(len(hidden)):
+            total += hidden[j] * self.network["weights_2"][j]
+
+        total += self.network["bias_2"]
+        output = math.tanh(total)
+
+        return output
 
 
 
-    def decision_visuallization(self, top_pipe_VTD, bottom_pipe_VTD, pipe_HD):
-        top_pipe_VTD = self.y - top_pipe_VTD
-        bottom_pipe_VTD = self.y - bottom_pipe_VTD
-        pipe_HD -= self.BIRD_SPAWN_Y - 70
-        inputs = [top_pipe_VTD, bottom_pipe_VTD, pipe_HD, self.velocity_y]
-        print(inputs[2])
-        # print("topVTD,        bottomVTD,       HD,  B.velo")
 
-    # Vertical distance from bird to top of next pipe gap.
-    # Vertical distance from bird to bottom of next pipe gap.
-    # Horizontal distance to next pipe.
-    # Bird’s current vertical velocity.
 
 
 tester = BirdAgent()
-for line in tester.network["weights_1"]:
-    print(line)
+# for line in tester.network["weights_2"]:
+#     print(line)
+test_input = [-105.48979960994984, -250.48979960994984, 606, -8.760769009597833]
+print(tester.flap_decision(test_input))

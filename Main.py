@@ -106,7 +106,7 @@ while running:
             pygame.draw.line(SCREEN, (255, 0, 0), (nextPipe.get_x(), nextPipe.get_top()), (nextPipe.get_x() + 80, nextPipe.get_top()), 1)
             pygame.draw.line(SCREEN, (255, 0, 0), (nextPipe.get_x(), nextPipe.get_bottom()), (nextPipe.get_x() + 80, nextPipe.get_bottom()), 1)
             pygame.draw.line(SCREEN, (255, 0, 0), (nextPipe.get_x(), nextPipe.get_top() - 50 ), (nextPipe.get_x(), nextPipe.get_bottom() + 50), 1)
-            bird.flap_decision(nextPipe.get_top(), nextPipe.get_bottom(), nextPipe.get_x())
+            bird.decision_visuallization(nextPipe.get_top(), nextPipe.get_bottom(), nextPipe.get_x())
 
     # Update display
     pygame.display.flip()
