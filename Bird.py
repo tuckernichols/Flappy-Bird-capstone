@@ -1,9 +1,11 @@
 import pygame.image
 import os
+import numpy as np
 
 bird_img = pygame.image.load(os.path.join("Images/ChatGPT Image Sep 16, 2026, 06_55_27 PM.png"))
 bird_img = pygame.transform.scale(bird_img, (70, 55))
-
+NUM_NODES_L1 = 8
+NUM_NODES_L2 = 6
 
 class Bird():
     GRAVITY = -2.3
@@ -23,6 +25,12 @@ class Bird():
 
     def flap(self):
         self.velocity_y = self.FLAP_STRENGTH + self.velocity_y / 5
+
+    def init_network(self, hidden_size,):
+        network = []
+        for input , output in ((4, 8), (8, 6), (6, 1)):
+            pass
+
 
     def flap_decision(self, top_pipe_VTD, bottom_pipe_VTD, pipe_HD):
         top_pipe_VTD = self.y - top_pipe_VTD

@@ -8,7 +8,7 @@ import Pipe
 
 # TODO
 #   collision pygame.mask()
-#   make bird and pipe seperate files
+#   jump cooldown (very low)
 #   init random starting weights
 
 
@@ -30,12 +30,6 @@ AI_MODE = False
 ## imgs
 backround_img = pygame.image.load(os.path.join("Images/flappy_bird_backround2.png"))
 backround_img = pygame.transform.scale(backround_img, (WIDTH, HEIGHT))
-
-
-top_pipe_img = pygame.image.load(os.path.join("Images/flappy_bird_top_pipe.png"))
-top_pipe_img = pygame.transform.scale(top_pipe_img, (POLE_WIDTH, 600))
-bottom_pipe_img = pygame.image.load(os.path.join("Images/flappy_bird_bottom_pipe.png"))
-bottom_pipe_img = pygame.transform.scale(bottom_pipe_img, (POLE_WIDTH, 600))
 
 
 def should_spawn_pipe(count):
@@ -78,7 +72,7 @@ pole_made = False
 
 while running:
     frame_count += 1
-    if frame_count > STOP:
+    if frame_count > STOP:          # auto end
         running = False
 
     for event in pygame.event.get():
@@ -92,7 +86,7 @@ while running:
     keys = pygame.key.get_pressed()
     if keys[pygame.K_SPACE]:
         for bird in birds:
-            bird.flap()
+            bird.flap()                      # jump
     if keys[pygame.K_b]:
         time.sleep(30)
 
@@ -113,13 +107,6 @@ while running:
             pygame.draw.line(SCREEN, (255, 0, 0), (nextPipe.get_x(), nextPipe.get_bottom()), (nextPipe.get_x() + 80, nextPipe.get_bottom()), 1)
             pygame.draw.line(SCREEN, (255, 0, 0), (nextPipe.get_x(), nextPipe.get_top() - 50 ), (nextPipe.get_x(), nextPipe.get_bottom() + 50), 1)
             bird.flap_decision(nextPipe.get_top(), nextPipe.get_bottom(), nextPipe.get_x())
-
-    # SCREEN.blit(bird_img, (150, 300))
-    # SCREEN.blit(top_pipe_img, (500, -30))
-    # SCREEN.blit(bottom_pipe_img, (500, 600))
-    #
-    # SCREEN.blit(top_pipe_img, (400, -500))
-    # SCREEN.blit(bottom_pipe_img, (400, 130))
 
     # Update display
     pygame.display.flip()
