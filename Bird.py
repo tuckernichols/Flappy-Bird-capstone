@@ -45,20 +45,27 @@ class BirdAgent(Bird):                     # class Bird_agent inherits from bird
         self.network = self.init_network(self.HIDDEN_LAYER_SIZE)
 
     def init_network(self, hidden_size):
-        rnd_fl = random.Random().uniform(-1, 1)
+        rnd = random.Random()
 
         return {
-            "weights_1": [[rnd_fl for _ in range(hidden_size)] for _ in range(4)],
+            "weights_1": [[rnd.uniform(-1, 1) for _ in range(hidden_size)] for _ in range(4)],
             # create an array 6x4 of all weights in layer  1
-            "bias_1": [rnd_fl for _ in range(hidden_size)],
-            "weights_2": [[rnd_fl for _ in range(hidden_size)]],
-            "bias_2": rnd_fl
+            "bias_1": [rnd.uniform(-1, 1) for _ in range(hidden_size)],
+            "weights_2": [[rnd.uniform(-1, 1) for _ in range(hidden_size)]],
+            "bias_2": rnd.uniform(-1, 1)
         }
 
     #   4 x 6+b1 x 1+b2
 
     def flap_decision(self, inputs):
-        pass
+        hidden = self.network["bias_1"].copy()
+        print(hidden)
+        for h_idx in range(len(hidden)):
+            for input in inputs:
+                for weight in self.network["weights_1"]:
+                    hidden[h_idx] += input * weight
+
+
 
     def decision_visuallization(self, top_pipe_VTD, bottom_pipe_VTD, pipe_HD):
         top_pipe_VTD = self.y - top_pipe_VTD
@@ -74,3 +81,6 @@ class BirdAgent(Bird):                     # class Bird_agent inherits from bird
     # Bird’s current vertical velocity.
 
 
+tester = BirdAgent()
+for line in tester.network["weights_1"]:
+    print(line)
