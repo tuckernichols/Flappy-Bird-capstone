@@ -2,6 +2,7 @@ import pygame.image
 import os
 import random
 import math
+import copy
 
 bird_img = pygame.image.load(os.path.join("Images/ChatGPT Image Sep 16, 2026, 06_55_27 PM.png"))
 bird_img = pygame.transform.scale(bird_img, (70, 55))
@@ -25,11 +26,10 @@ class Bird():
     def flap(self):
         self.velocity_y = self.FLAP_STRENGTH + self.velocity_y / 5
 
-    def collision(self):
+    def top_bottom_collision(self):
         if self.y > 640 or self.y < -10:        # top / bottom collision
             return True
-        else:
-            pass
+
 
     def get_height(self):
         return self.y
@@ -37,26 +37,17 @@ class Bird():
     def get_velo(self):
         return self.velocity_y
 
-    def decision_visuallization(self, top_pipe_VTD, bottom_pipe_VTD, pipe_HD):
-        top_pipe_VTD = self.y - top_pipe_VTD
-        bottom_pipe_VTD = self.y - bottom_pipe_VTD
-        pipe_HD -= self.BIRD_SPAWN_Y - 70
-        inputs = [top_pipe_VTD, bottom_pipe_VTD, pipe_HD, self.velocity_y]
-        print(inputs)
-        # print("topVTD,        bottomVTD,       HD,  B.velo")
-
-    # Vertical distance from bird to top of next pipe gap.
-    # Vertical distance from bird to bottom of next pipe gap.
-    # Horizontal distance to next pipe.
-    # Bird’s current vertical velocity.
-
 
 class BirdAgent(Bird):                     # class Bird_agent inherits from bird
     HIDDEN_LAYER_SIZE = 6
+    score = 0
 
-    def __init__(self):
+    def __init__(self, network=None):
         super().__init__()
-        self.network = self.init_network(self.HIDDEN_LAYER_SIZE)
+        self.network = network if network is not None else self.init_network(self.HIDDEN_LAYER_SIZE)
+
+    def clone(self):
+        return BirdAgent(copy.deepcopy(self.network))
 
     def init_network(self, hidden_size):
         rnd = random.Random()
@@ -89,13 +80,42 @@ class BirdAgent(Bird):                     # class Bird_agent inherits from bird
 
         return output
 
+    def mutate(self, rate=0.1, strength=0.3):
+        def m(w):
+            return w + random.gauss(0, strength) if random.random() < rate else w
 
+        return BirdAgent({
+            "weights_1": [[m(w) for w in row] for row in self.network["weights_1"]],
+            "bias_1": [m(b) for b in self.network["bias_1"]],
+            "weights_2": [m(w) for w in self.network["weights_2"]],
+            "bias_2": m(self.network["bias_2"]),
+        })
 
+    def reproduce(self, bird_list, num_mutants=4, rate=0.1, strength=0.3):
+        for _ in range(num_mutants):
+            new = self.mutate(rate, strength)
+            bird_list.append(new)
 
+    INPUT_NAMES = ["vs top", "vs bottom", "velocity", "pipe dist"]
 
+    def print_network(agent, generation):            # chat added this
+        net = agent.network
+        n = len(net["bias_1"])
 
-tester = BirdAgent()
-# for line in tester.network["weights_2"]:
-#     print(line)
-test_input = [-105.48979960994984, -250.48979960994984, 606, -8.760769009597833]
-print(tester.flap_decision(test_input))
+        print("\n" + "=" * 72)
+        print(f"FIRST BIRD | generation {generation} | score {agent.score}")
+        print("=" * 72)
+
+        # Layer 1: each row is an input, each column is a hidden neuron
+        print("\nLAYER 1 WEIGHTS (input -> hidden)")
+        print(f"{'':<12}" + "".join(f"{'H' + str(j + 1):>9}" for j in range(n)))
+        for i, row in enumerate(net["weights_1"]):
+            print(f"{agent.INPUT_NAMES[i]:<12}" + "".join(f"{w:>+9.2f}" for w in row))
+        print(f"{'bias':<12}" + "".join(f"{b:>+9.2f}" for b in net["bias_1"]))
+
+        # Layer 2: one weight per hidden neuron into the single output
+        print("\nLAYER 2 WEIGHTS (hidden -> output)")
+        print(f"{'':<12}" + "".join(f"{'H' + str(j + 1):>9}" for j in range(n)))
+        print(f"{'weight':<12}" + "".join(f"{w:>+9.2f}" for w in net["weights_2"]))
+        print(f"{'output bias':<12}{net['bias_2']:>+9.2f}")
+        print("=" * 72 + "\n")

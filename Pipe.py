@@ -12,7 +12,9 @@ bottom_pipe_img = pygame.image.load(os.path.join("Images/flappy_bird_bottom_pipe
 bottom_pipe_img = pygame.transform.scale(bottom_pipe_img, (POLE_WIDTH, 600))
 
 
-class Pipe():
+class Pipe:
+    HIT_WIDTH = 75
+
     def __init__(self):
         self.pipe_bottom = random.randint(130, 600)
         self.pipe_top = self.pipe_bottom - GAP_BETWEEN_POLES
@@ -22,6 +24,22 @@ class Pipe():
         SCREEN.blit(top_pipe_img, (self.x, self.pipe_top - 500))
         SCREEN.blit(bottom_pipe_img, (self.x, self.pipe_bottom))
         self.x -= PIPE_SPEED
+
+    def collides_with_pipe(self, bird_x, bird_y, bird_w=70, bird_h=55, margin=8):
+        bird_left = bird_x + margin
+        bird_right = bird_x + bird_w - margin
+        bird_top = bird_y + margin
+        bird_bottom = bird_y + bird_h - margin
+
+        pipe_left = self.get_x()
+        pipe_right = pipe_left + Pipe.HIT_WIDTH
+
+        # no horizontal overlap, so no hit
+        if bird_right < pipe_left or bird_left > pipe_right:
+            return False
+
+        # overlapping horizontally: hit if above the gap or below it
+        return bird_top < self.get_top() or bird_bottom > self.get_bottom()
 
     def get_bottom(self):
         return self.pipe_bottom + 48
